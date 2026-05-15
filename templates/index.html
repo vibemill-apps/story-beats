@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Story Checklist</title>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f1ea; color: #2c2c2c; max-width: 800px; margin: auto; padding: 2rem; }
+        h1 { text-align: center; color: #5a4a3a; }
+        form { display: flex; gap: 0.5rem; margin-bottom: 2rem; justify-content: center; }
+        input[type="text"] { flex: 1; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+        select { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 0.5rem 1rem; background: #6b8e5a; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #5a7a4a; }
+        ul { list-style: none; padding: 0; }
+        li { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: white; margin-bottom: 0.5rem; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        li.done { opacity: 0.6; text-decoration: line-through; }
+        .emoji { font-size: 1.5rem; }
+        .actions { margin-left: auto; display: flex; gap: 0.25rem; }
+        .actions form { margin: 0; }
+        .actions button { padding: 0.25rem 0.5rem; font-size: 0.8rem; }
+        .delete-btn { background: #b34a4a; }
+        .delete-btn:hover { background: #9a3a3a; }
+    </style>
+</head>
+<body>
+    <h1>📖 Collaborative Story Checklist</h1>
+    <form action="/add" method="POST">
+        <input type="text" name="title" placeholder="New story beat..." required>
+        <select name="emoji">
+            <option value="📝">📝 Plot</option>
+            <option value="👤">👤 Character</option>
+            <option value="🌍">🌍 World</option>
+            <option value="🎬">🎬 Production</option>
+        </select>
+        <button type="submit">Add</button>
+    </form>
+    <ul>
+        {% for item in items %}
+        <li class="{% if item.status == 'done' %}done{% endif %}">
+            <span class="emoji">{{ item.emoji }}</span>
+            <span>{{ item.title }}</span>
+            <div class="actions">
+                <form action="/toggle/{{ item.id }}" method="POST">
+                    <button type="submit">{% if item.status == 'done' %}↩️{% else %}✅{% endif %}</button>
+                </form>
+                <form action="/delete/{{ item.id }}" method="POST">
+                    <button type="submit" class="delete-btn">🗑️</button>
+                </form>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% if not items %}
+    <p style="text-align:center;color:#999;">No story beats yet. Add one above!</p>
+    {% endif %}
+</body>
+</html>
